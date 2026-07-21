@@ -15,6 +15,15 @@ WHITE = "\033[1;37m"
 RESET = "\033[0m"
 BOLD = "\033[1m"
 
+# Highlight Colors (Background Color Codes)
+BG_CYAN = "\033[46m"
+BG_YELLOW = "\033[43m"
+BG_MAGENTA = "\033[45m"
+BG_GREEN = "\033[42m"
+BG_RED = "\033[41m"
+BLACK_BOLD = "\033[1;30m"
+WHITE_BOLD = "\033[1;37m"
+
 API_URLS = {
     "1M": "https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json",
     "30S": "https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json"
@@ -169,8 +178,10 @@ def main():
 
             for sec in range(remaining_sec, 0, -1):
                 clear_screen()
-                size_color = GREEN if size_pred == "BIG" else RED
-                color_code = GREEN if color_pred == "GREEN" else RED
+                
+                # Dynamic Background Highlighting
+                size_bg = f"{BG_GREEN}{BLACK_BOLD}" if size_pred == "BIG" else f"{BG_RED}{WHITE_BOLD}"
+                color_bg = f"{BG_GREEN}{BLACK_BOLD}" if color_pred == "GREEN" else f"{BG_RED}{WHITE_BOLD}"
 
                 print(f"{CYAN}╔══════════════════════════════════════════════╗{RESET}")
                 print(f"{CYAN}║{MAGENTA}{BOLD}      🚀 WIN-GO AI PREDICTOR V4.0 (LIVE)      {CYAN}║{RESET}")
@@ -178,16 +189,16 @@ def main():
                 print(f"{CYAN}╠══════════════════════════════════════════════╣{RESET}")
                 print(f"{CYAN}║{WHITE} Mode       : {YELLOW}{BOLD}{mode:<4} Play{RESET}                          {CYAN}║{RESET}")
                 print(f"{CYAN}║{WHITE} Last Period: {GREEN}{current_period[-8:]:<12}{RESET}                   {CYAN}║{RESET}")
-                print(f"{CYAN}║{WHITE} Next Period: {CYAN}{BOLD}{next_period[-8:]:<12}{RESET}                   {CYAN}║{RESET}")
+                print(f"{CYAN}║{WHITE} Next Period: {BG_CYAN}{BLACK_BOLD} {next_period[-8:]:<10} {RESET}                 {CYAN}║{RESET}")
                 print(f"{CYAN}╠══════════════════════════════════════════════╣{RESET}")
                 print(f"{CYAN}║{WHITE} 🎯 LAST DRAW : {last_status} {YELLOW}{last_actual_str:<10}{RESET} {CYAN}║{RESET}")
                 print(f"{CYAN}║{WHITE} 📊 STATS     : {GREEN}{wins} WIN{RESET} / {RED}{losses} LOSS{RESET}                    {CYAN}║{RESET}")
                 print(f"{CYAN}╠══════════════════════════════════════════════╣{RESET}")
                 print(f"{CYAN}║{YELLOW}{BOLD} 🔮 NEXT SIGNAL PREDICTION:                   {CYAN}║{RESET}")
-                print(f"{CYAN}║{WHITE}   ➤ TYPE GUESS   : {size_color}{BOLD}{size_pred:<6}{RESET}                    {CYAN}║{RESET}")
-                print(f"{CYAN}║{WHITE}   ➤ COLOR GUESS  : {color_code}{BOLD}{color_pred:<6}{RESET}                    {CYAN}║{RESET}")
-                print(f"{CYAN}║{WHITE}   ➤ NUMBER GUESS : {YELLOW}{BOLD}[ {num_pred} ]{RESET}                  {CYAN}║{RESET}")
-                print(f"{CYAN}║{WHITE}   ➤ ACCURACY     : {MAGENTA}{BOLD}{accuracy:<5}{RESET}                   {CYAN}║{RESET}")
+                print(f"{CYAN}║{WHITE}   ➤ TYPE GUESS   : {size_bg} {size_pred:<6} {RESET}                   {CYAN}║{RESET}")
+                print(f"{CYAN}║{WHITE}   ➤ COLOR GUESS  : {color_bg} {color_pred:<6} {RESET}                   {CYAN}║{RESET}")
+                print(f"{CYAN}║{WHITE}   ➤ NUMBER GUESS : {BG_YELLOW}{BLACK_BOLD} [ {num_pred} ] {RESET}                 {CYAN}║{RESET}")
+                print(f"{CYAN}║{WHITE}   ➤ ACCURACY     : {BG_MAGENTA}{WHITE_BOLD} {accuracy:<5} {RESET}                  {CYAN}║{RESET}")
                 print(f"{CYAN}╠══════════════════════════════════════════════╣{RESET}")
                 print(f"{CYAN}║{WHITE} ⏱️ NEXT DRAW IN : {RED}{BOLD}{sec:02d} SECONDS{RESET}                  {CYAN}║{RESET}")
                 print(f"{CYAN}╠══════════════════════════════════════════════╣{RESET}")
