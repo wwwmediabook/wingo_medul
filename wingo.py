@@ -32,9 +32,9 @@ API_URLS = {
 }
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15",
-    "Content-Type": "application/json",
-    "Accept": "application/json",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Accept": "application/json, text/plain, */*",
     "Connection": "keep-alive"
 }
 
@@ -69,14 +69,25 @@ def fetch_history(mode="1M"):
     try:
         url = API_URLS.get(mode)
         payload = {"pageNo": 1, "pageSize": 30} # Increased data collection
-        response = requests.post(url, json=payload, headers=HEADERS, timeout=10)
         
+        # Try POST Request First
+        response = requests.post(url, json=payload, headers=HEADERS, timeout=10)
         if response.status_code == 200:
             data = response.json()
-            if "data" in data and "list" in data["data"]:
+            if "data" in data and isinstance(data["data"], dict) and "list" in data["data"]:
                 return data["data"]["list"]
             elif "list" in data:
                 return data["list"]
+        
+        # Fallback to GET Request (Very Important for these servers)
+        res_get = requests.get(url, headers=HEADERS, timeout=10)
+        if res_get.status_code == 200:
+            data = res_get.json()
+            if "data" in data and isinstance(data["data"], dict) and "list" in data["data"]:
+                return data["data"]["list"]
+            elif "list" in data:
+                return data["list"]
+                
     except Exception as e:
         pass
     return []
@@ -208,8 +219,8 @@ def main():
                             last_actual_str = f"({act_size} {act_num})"
                             break
             else:
-                current_period = "Connecting..."
-                next_period = "Connecting..."
+                current_period = "Loading Data"
+                next_period = "Loading Data"
 
             # Generate NEW Prediction
             size_pred, color_pred, num_pred, accuracy = advanced_cloud_ai_logic(history)
@@ -242,8 +253,13 @@ def main():
                 print(f"{CYAN}╠══════════════════════════════════════════════════╣{RESET}")
                 print(f"{CYAN}║{WHITE} 🌐 Server     : {GREEN}Connected (100% Sync){RESET}            {CYAN}║{RESET}")
                 print(f"{CYAN}║{WHITE} 🎮 Mode       : {YELLOW}{BOLD}{mode:<4} Play{RESET}                        {CYAN}║{RESET}")
-                print(f"{CYAN}║{WHITE} 📜 Last Period: {GREEN}{current_period[-8:]:<12}{RESET}                   {CYAN}║{RESET}")
-                print(f"{CYAN}║{WHITE} 🔮 Next Period: {BG_CYAN}{BLACK_BOLD} {next_period[-8:]:<10} {RESET}                 {CYAN}║{RESET}")
+                
+                # Check if it's loading to format properly and avoid UI breaking
+                cp_display = current_period[-8:] if "Loading" not in current_period else "Loading..."
+                np_display = next_period[-8:] if "Loading" not in next_period else "Loading..."
+
+                print(f"{CYAN}║{WHITE} 📜 Last Period: {GREEN}{cp_display:<12}{RESET}                   {CYAN}║{RESET}")
+                print(f"{CYAN}║{WHITE} 🔮 Next Period: {BG_CYAN}{BLACK_BOLD} {np_display:<10} {RESET}                 {CYAN}║{RESET}")
                 print(f"{CYAN}╠══════════════════════════════════════════════════╣{RESET}")
                 print(f"{CYAN}║{WHITE} 🎯 LAST DRAW  : {last_status} {YELLOW}{last_actual_str:<10}{RESET} {CYAN}║{RESET}")
                 print(f"{CYAN}║{WHITE} 📊 STATS      : {GREEN}{wins} WIN{RESET} / {RED}{losses} LOSS{RESET}                  {CYAN}║{RESET}")
@@ -284,4 +300,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
